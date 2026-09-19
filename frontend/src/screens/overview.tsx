@@ -9,6 +9,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { Pipeline } from "@/components/pipeline";
 import { LiveActivity } from "@/components/live-activity";
 import { GatePulse } from "@/components/gate-pulse";
+import { ApmPanel } from "@/components/apm-panel";
 import { GateRecent } from "@/components/gate-recent";
 import { AgentStage } from "@/components/agent-stage";
 import { EmptyState } from "@/components/states";
@@ -110,6 +111,9 @@ export default function Overview() {
         )}
         <span className="ml-auto text-[11px] text-muted-foreground/50">{online}/{agentList.length} online</span>
       </div>
+
+      {/* APM — saúde das peças + mais-chamados + gaps + pulso, ao vivo */}
+      <ApmPanel />
 
       {/* grid principal */}
       <div className="grid grid-cols-12 gap-4">

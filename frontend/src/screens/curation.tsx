@@ -48,7 +48,11 @@ const AXIS_DOT: Record<string, string> = {
    ataca "tudo do mesmo erro de uma vez". FAIL primeiro, depois WARN, sem-erro,
    e por último as que ainda aguardam o painel de visão. */
 type ErrorGroup = { key: string; label: string; dot: string; variants: CurationVariant[] };
+const _ts = (v: CurationVariant) => Date.parse(v.created_at ?? "") || 0;
 function groupByError(variants: CurationVariant[]): ErrorGroup[] {
+  // ordena MAIS NOVO -> MAIS VELHO (ordem de construção) antes de agrupar, pro Felipe
+  // saber qual foi a última: dentro de cada grupo o mais recente fica no topo.
+  const sorted = [...variants].sort((a, b) => _ts(b) - _ts(a));
   const meta = (v: CurationVariant) => {
     if (v.verdict === "PENDING_VISION")
       return { key: "z_pending", label: "Aguardando o painel de visão", dot: "bg-info", rank: 4 };
@@ -64,14 +68,21 @@ function groupByError(variants: CurationVariant[]): ErrorGroup[] {
     return { key: "c_ok", label: "Sem erro detectado", dot: "bg-ok", rank: 2 };
   };
   const byKey = new Map<string, ErrorGroup & { rank: number }>();
-  for (const v of variants) {
+  for (const v of sorted) {
     const m = meta(v);
     let g = byKey.get(m.key);
     if (!g) { g = { key: m.key, label: m.label, dot: m.dot, variants: [], rank: m.rank }; byKey.set(m.key, g); }
     g.variants.push(v);
   }
+  // ordem: grupos COM foto primeiro (fotos em evidência), mais-recente-primeiro; o
+  // grupo sem-foto (PENDING, "aguardando visão") vai sempre por ÚLTIMO.
+  const newest = (g: ErrorGroup) => Math.max(0, ...g.variants.map(_ts));
+  const isPending = (g: { key: string }) => g.key === "z_pending";
   return [...byKey.values()]
-    .sort((a, b) => a.rank - b.rank || b.variants.length - a.variants.length)
+    .sort((a, b) =>
+      (isPending(a) ? 1 : 0) - (isPending(b) ? 1 : 0)   // sem-foto por último
+      || newest(b) - newest(a)                          // depois: mais novo primeiro
+      || a.rank - b.rank)
     .map(({ rank: _rank, ...g }) => g);
 }
 
@@ -346,6 +357,17 @@ function VariantCard({ v, plant, onZoom, selected, onToggleSelect }: {
   const [note, setNote] = useState("");
   const judgeable = v.verdict !== "PENDING_VISION";
 
+  // sugestões pra melhorar = o que FALHOU (patterns 'fails' do painel; senão eixos FAIL).
+  // Vira a lista que o Felipe vai atacar em LOTE depois.
+  const failPatterns = v.patterns
+    .filter((p) => p.verdict === "fails")
+    .map((p) => (p.why ? `${p.pattern} — ${p.why}` : p.pattern));
+  const suggestions = (failPatterns.length
+    ? failPatterns
+    : Object.entries(v.axes)
+        .filter(([, a]) => a?.verdict === "FAIL" && a?.evidence)
+        .map(([, a]) => a!.evidence)).slice(0, 8);
+
   const judge = (value: HumanVerdictValue) =>
     verdict.mutate({ variant_id: v.variant_id, verdict: value, note: note || undefined },
       { onSuccess: () => setNote("") });
@@ -397,7 +419,17 @@ function VariantCard({ v, plant, onZoom, selected, onToggleSelect }: {
           </span>
         </div>
 
-        <div className="truncate font-mono text-xs" title={v.variant_id}>{shortId}</div>
+        <div className="flex items-baseline gap-2">
+          <div className="min-w-0 flex-1 truncate font-mono text-xs" title={v.variant_id}>{shortId}</div>
+          {v.created_at && (
+            <span className="shrink-0 font-mono text-[10px] text-muted-foreground/60"
+              title={`construída em ${new Date(v.created_at).toLocaleString("pt-BR")}`}>
+              {new Date(v.created_at).toLocaleString("pt-BR", {
+                day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+              })}
+            </span>
+          )}
+        </div>
         <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground/70">
           {v.theme && <span>tema <span className="text-foreground/80">{v.theme}</span></span>}
           <span>seed {v.params.layout_seed}</span>
@@ -470,6 +502,33 @@ function VariantCard({ v, plant, onZoom, selected, onToggleSelect }: {
                 className="h-7 text-[11px]" maxLength={200} />
               {verdict.isError && (
                 <div className="text-[11px] text-danger">{(verdict.error as Error)?.message}</div>
+              )}
+            </div>
+          )}
+
+          {/* nota + SUGESTÕES pra melhorar (painel de visão) — embaixo da nota curta.
+              É a lista que o Felipe vai atacar em LOTE depois. */}
+          {(suggestions.length > 0 || v.machine_score?.value != null) && (
+            <div className="mt-2 border-t border-border/40 pt-1.5">
+              <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold text-muted-foreground/80">
+                <Sparkles className="size-3 text-primary" /> sugestões pra melhorar
+                {v.machine_score?.value != null && (
+                  <span className="font-mono font-normal text-muted-foreground/60" title={v.machine_score.label}>
+                    · nota {v.machine_score.value}
+                  </span>
+                )}
+              </div>
+              {suggestions.length > 0 ? (
+                <ul className="space-y-0.5">
+                  {suggestions.map((s, i) => (
+                    <li key={i} className="flex gap-1.5 text-[11px] leading-snug text-muted-foreground/80">
+                      <span className="shrink-0 text-danger">✗</span>
+                      <span className="min-w-0">{s}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-[11px] text-muted-foreground/50">sem falhas apontadas</span>
               )}
             </div>
           )}
