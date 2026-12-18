@@ -1,7 +1,5 @@
-// nav.ts — registro de navegação do cockpit (consolidado: 6 destinos).
-import {
-  LayoutGrid, Boxes, Inbox, Images, Map, Palette, GitBranch, Stamp, type LucideIcon,
-} from "lucide-react";
+// nav.ts — registro de navegação do cockpit (enxuto: home + curadoria + docs).
+import { LayoutGrid, Map, Stamp, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   to: string;
@@ -22,18 +20,8 @@ export const NAV: NavSection[] = [
     title: "Cockpit",
     items: [
       { to: "/", label: "Visão Geral", icon: LayoutGrid, end: true },
-      { to: "/operacao", label: "Operação", icon: Boxes, badge: "runs" },
-      { to: "/decisions", label: "Decisões", icon: Inbox, badge: "decisions" },
       { to: "/curation", label: "Curadoria", icon: Stamp, badge: "curation" },
-      { to: "/noc", label: "NOC", icon: GitBranch },
-    ],
-  },
-  {
-    title: "Estúdio",
-    items: [
-      { to: "/artifacts", label: "Artefatos", icon: Images },
       { to: "/flow", label: "Como Funciona", icon: Map },
-      { to: "/theme-lab", label: "Theme Lab", icon: Palette },
     ],
   },
 ];

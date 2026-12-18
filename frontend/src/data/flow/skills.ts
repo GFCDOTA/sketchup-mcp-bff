@@ -1,6 +1,6 @@
 import type { SkillDoc, SpecDoc } from "./types";
 
-// As 18 skills agênticas do motor (sketchup-mcp/.claude/skills) — a "esteira por responsabilidade".
+// As 19 skills agênticas do motor (sketchup-mcp/.claude/skills) — a "esteira por responsabilidade".
 export const skillDocs: SkillDoc[] = [
   { name: "pdf-to-skp-pipeline", track: "pipeline", summary: "PDF → consensus.json → .skp: o núcleo da extração e do build." },
   { name: "generate-and-compare-skp-after-change", track: "pipeline", summary: "Gera .skp + renders e compara before/after após mudança de fidelidade." },
@@ -20,6 +20,7 @@ export const skillDocs: SkillDoc[] = [
   { name: "furniture-reference-analyzer", track: "interiores", summary: "Inspeciona um .skp de referência (IKEA etc.) e extrai dims/anatomia/material." },
 
   { name: "gpt-auto-consult-gate", track: "decisao", summary: "Consulta o GPT automaticamente em decisão real (9 triggers) em vez de travar no humano." },
+  { name: "gpt-docker-consult", track: "decisao", summary: "ChatGPT logado num container Docker (:8899) como segunda opinião do gate — mesmo contrato do :8765, drop-in via --bridge-url; offline degrada SKIPPED, nunca bloqueia." },
 
   { name: "repo-governance", track: "ops", summary: "PR / branch / merge / hygiene — develop-first." },
   { name: "gh-autopilot", track: "ops", summary: "Automatiza commit → PR → merge → cleanup via gh CLI (+ auth)." },

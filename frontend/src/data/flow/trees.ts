@@ -14,6 +14,30 @@ export const bffTree: TreeNode[] = [
     "role": "Espelho por ARQUIVO do estúdio (:8781 aposentado) — /api/state completo, kgraph, consult e imagens lidos direto do repo do motor; única escrita = mover proposta aprovada/rejeitada"
   },
   {
+    "path": "sketchup-mcp-bff/bridge_mirror.py",
+    "role": "Vidro read-only do oráculo/NOC :8765 — lê .ai_bridge/audit/audit.jsonl, sessões Claude Code (~/.claude/projects) e git p/ /api/bridge/* (health/gate/sessions/git/skp + SSE do gate); fonte ausente → {live:false, reason}, nunca mock"
+  },
+  {
+    "path": "sketchup-mcp-bff/noc_mirror.py",
+    "role": "Estado REAL do NOC autônomo por arquivo (.ai_bridge/noc/): actions.jsonl (ledger) + dispatcher.lock (heartbeat held/stale/free) + queue.jsonl → /api/noc/ledger e /api/noc/status"
+  },
+  {
+    "path": "sketchup-mcp-bff/curation_mirror.py",
+    "role": "Curadoria por arquivo: corpus.jsonl do variant sweep (last-wins) + human_verdicts.jsonl próprio (append-only) → /api/curation/*; human_verdict nasce SÓ de clique na tela (única escrita), a máquina nunca julga"
+  },
+  {
+    "path": "sketchup-mcp-bff/file_activity.py",
+    "role": "Live System Map: eventos de atividade em tempo real + scanner estático dos DOIS repos (papel/saúde de cada nó) → /api/file-map/* (tree, events+SSE, references, rescan, mark); nunca deleta — no máximo marca stale_candidate"
+  },
+  {
+    "path": "sketchup-mcp-bff/Dockerfile",
+    "role": "Docker do BFF (com docker-compose.yml): builda o React na imagem e sobe :8782 com o motor montado read-only em /repos/sketchup-mcp; escrita de proposta degrada 503 com mount :ro"
+  },
+  {
+    "path": "sketchup-mcp-bff/tests/",
+    "role": "Testes do BFF (pytest): test_studio_mirror + test_curation_mirror"
+  },
+  {
     "path": "sketchup-mcp-bff/mocks/state.sample.json",
     "role": "Snapshot real do /api/state (40KB) servido quando BFF_MOCK=1 (sem motor no disco)"
   },
@@ -35,7 +59,7 @@ export const bffTree: TreeNode[] = [
   },
   {
     "path": "sketchup-mcp-bff/frontend/src/App.tsx",
-    "role": "Router: rotas / agents runs runs/:id workflows models decisions artifacts docs dentro do AppShell"
+    "role": "Router: / operacao runs/:id decisions curation noc artifacts flow theme-lab no AppShell; rotas antigas redirecionam (agents/runs/workflows/models → abas da Operação, docs → /flow)"
   },
   {
     "path": "sketchup-mcp-bff/frontend/src/api/client.ts",
@@ -55,11 +79,11 @@ export const bffTree: TreeNode[] = [
   },
   {
     "path": "sketchup-mcp-bff/frontend/src/config/nav.ts",
-    "role": "Registro de navegação (2 seções: Cockpit / Modelos & Decisões) com badges runs/decisions"
+    "role": "Registro de navegação enxuto (Visão Geral · Curadoria · Como Funciona) — sidebar, topbar mobile e command palette derivam daqui; badge dinâmico de curadoria"
   },
   {
     "path": "sketchup-mcp-bff/frontend/src/screens/",
-    "role": "9 telas: overview, agents, runs, run-detail, workflows, models, decisions, artifacts, docs"
+    "role": "Telas vivas: overview, operacao (abas agentes/runs/workflows/modelos), decisions, curation, noc-ledger, artifacts, flow (a docs viva), theme-lab, run-detail — agents/runs/workflows/models viraram painéis embutidos da Operação"
   },
   {
     "path": "sketchup-mcp-bff/frontend/src/components/shell/",
@@ -134,7 +158,7 @@ export const engineTree: TreeNode[] = [
   },
   {
     "path": "sketchup-mcp/.claude/",
-    "role": "Config agêntica: agents/ (4 .md), skills/ (18), constitution.md, memory/, specs/, plans/, evals/"
+    "role": "Config agêntica: agents/ (4 .md), skills/ (19), constitution.md, memory/, specs/, plans/, evals/"
   },
   {
     "path": "sketchup-mcp/.claude/agents/",
